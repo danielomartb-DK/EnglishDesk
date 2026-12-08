@@ -1,0 +1,7 @@
+"use strict";
+(()=>{const q=document.getElementById("q"),level=document.getElementById("level"),count=document.getElementById("count"),clear=document.getElementById("clear");
+const normal=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const rows=[...document.querySelectorAll(".module")].map(el=>({el,text:normal(el.textContent),levels:el.dataset.level.split(" ")}));
+function apply(){const words=normal(q.value).trim().split(/\s+/).filter(Boolean);let hits=0;for(const r of rows){const match=(!level.value||r.levels.includes(level.value))&&words.every(w=>r.text.includes(w));r.el.hidden=!match;if(match)hits++;}count.textContent=hits+(hits===1?" módulo":" módulos");document.getElementById("empty").hidden=hits!==0;}
+function openHash(){const key=location.hash.slice(1);const r=rows.find(r=>r.el.id===key);if(r){if(r.el.hidden){q.value="";level.value="";apply();}r.el.open=true;r.el.scrollIntoView({block:"start"});}}
+q.addEventListener("input",apply);level.addEventListener("change",apply);clear.addEventListener("click",()=>{q.value="";level.value="";apply();q.focus();});window.addEventListener("hashchange",openHash);document.getElementById("filters").hidden=false;apply();openHash();})();
