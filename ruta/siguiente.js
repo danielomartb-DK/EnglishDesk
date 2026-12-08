@@ -12,7 +12,7 @@ function mount(){
  if(!node||!text||!link)return;
  function paint(){const s=collect(k=>localStorage.getItem(k));
   if(s.blocked){text.textContent="Este navegador no permitió consultar el avance. Puedes empezar o elegir cualquier práctica del mapa.";link.href="./practica-1/";link.textContent="Abrir la primera práctica";}
-  else if(!s.next){text.textContent="Registraste "+s.complete+" de "+s.total+" prácticas publicadas en este navegador. Puedes repasar mientras se amplía el temario.";link.href="#meses";link.textContent="Elegir una práctica para repasar";}
+  else if(!s.next){text.textContent="Registraste "+s.complete+" de "+s.total+" prácticas publicadas en este navegador. Puedes volver a cualquier práctica para repasar.";link.href="#meses";link.textContent="Elegir una práctica para repasar";}
   else {text.textContent=s.complete+" de "+s.total+" prácticas publicadas registradas en este navegador. Sugerencia: "+s.next.label+" (mes "+s.next.month+").";link.href=s.next.href;link.textContent=(s.complete?"Practicar: ":"Empezar: ")+s.next.label;}
  }
  paint();window.addEventListener("pageshow",paint);window.addEventListener("storage",paint);
