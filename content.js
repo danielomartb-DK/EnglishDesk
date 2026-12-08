@@ -1,0 +1,153 @@
+"use strict";
+
+const LEVELS = ["A1", "A2", "B1"];
+const MODES = {
+  vocab: ["Vocabulario", "book", "blue"],
+  dialog: ["Diálogo", "chat", ""],
+  speaking: ["Expresión oral", "mic", "green"],
+  writing: ["Escritura", "pen", "peach"]
+};
+
+function unit(id, level, mode, title, description, phrase, meaning, wrongMeanings, context, options, correct, tip, practice) {
+  return {
+    id, level, mode, title, description,
+    phrases: [{ en: phrase, es: meaning, type: phrase.trim().split(/\s+/).length === 1 ? "Palabra" : "Frase" }],
+    steps: [
+      { type: "choice", prompt: "¿Qué significa esta expresión?", context: phrase, audio: phrase,
+        options: [wrongMeanings[0], meaning, wrongMeanings[1]], correct: 1,
+        tip: 'En esta práctica, «' + phrase + '» significa «' + meaning + '».' },
+      { type: "choice", prompt: "Elige la respuesta que encaja en el diálogo.", context, options, correct, tip },
+      { type: mode === "speaking" ? "speak" : "write", ...practice, model: practice.answers[0] }
+    ]
+  };
+}
+
+const BUILTIN = [
+  unit("meet-team", "A1", "dialog", "Preséntate ante tu equipo",
+    "Saluda y cuenta a qué te dedicas en tu primer día.",
+    "Nice to meet you", "Mucho gusto", ["Hasta mañana", "Gracias por venir"],
+    "Maya: Hi! I’m Maya, your team lead.\nYou: …",
+    ["Hi Maya! Nice to meet you.", "See you next week.", "I need a refund."], 0,
+    "Nice to meet you es un saludo natural cuando conoces a alguien por primera vez.",
+    { prompt:"Escribe «Hola, soy Alex. Soy tutor de programación». Usa I’m para presentarte.",
+      answers:["Hi, I’m Alex. I’m a coding tutor.", "Hello, I’m Alex. I’m a programming tutor.", "Hi, I’m Alex. I’m a programming tutor.", "Hello, I’m Alex. I’m a coding tutor."],
+      checks:[["I am Alex"],["a coding tutor","a programming tutor"]],
+      tip:"Usa a antes de una profesión singular: I’m a coding tutor." }),
+
+  unit("order-number", "A1", "vocab", "Tu primer ticket de soporte",
+    "Pide los datos que necesitas para revisar un pedido.",
+    "Order number", "Número de pedido", ["Fecha de entrega", "Forma de pago"],
+    "Customer: My package hasn’t arrived.\nYou: …",
+    ["Please pay again.", "Can I have your order number?", "The meeting starts at ten."], 1,
+    "Can I have…? sirve para pedir información con cortesía.",
+    { prompt:"Pide el número de pedido en una pregunta con Can I have.",
+      answers:["Can I have your order number?", "Can I have the order number?", "Can I have your order number, please?"],
+      checks:[["can i have"],["order number"]], tip:"Después de Can I have, añade your order number." }),
+
+  unit("repeat-please", "A1", "speaking", "Pide que te repitan algo",
+    "Practica una respuesta útil cuando pierdes parte de una llamada.",
+    "Repeat", "Repetir", ["Colgar", "Anotar"],
+    "Alex: The meeting is in room fifteen.\nYou couldn’t hear the room number.\nYou: …",
+    ["You’re welcome.", "Thanks for the update.", "Could you repeat that, please?"], 2,
+    "Could you…? es una forma cortés de hacer una petición.",
+    { prompt:"Di «¿Podrías repetir eso, por favor?» en inglés.",
+      answers:["Could you repeat that, please?", "Could you please repeat that?", "Could you repeat it, please?", "Can you repeat that, please?"],
+      checks:[["could you","can you"],["repeat"],["please"]], tip:"Para solicitar algo con cortesía, combina Could you + verbo con please." }),
+
+  unit("send-link", "A1", "writing", "Envía el enlace de una clase",
+    "Escribe un mensaje corto para que un estudiante pueda entrar.",
+    "Link", "Enlace", ["Horario", "Tarea"],
+    "Student: Hi, where can I join the class?\nYou: …",
+    ["Here’s the link for today’s class.", "The class went well yesterday.", "I’m your new customer."], 0,
+    "Here’s… introduce lo que compartes en un chat, como un enlace o un archivo.",
+    { prompt:"Escribe «Aquí tienes el enlace de la clase de hoy» usando Here’s.",
+      answers:["Here’s the link for today’s class.", "Here’s the link to today’s class.", "Here’s the link for the class today."],
+      checks:[["here is the link"],["today"]], tip:"Puedes decir the link for today’s class o the link to today’s class." }),
+
+  unit("schedule-call", "A2", "dialog", "Reagenda una reunión",
+    "Propón una hora alternativa cuando cambia tu disponibilidad.",
+    "Reschedule", "Reagendar", ["Cancelar definitivamente", "Confirmar asistencia"],
+    "Maya: Are you free at nine tomorrow?\nYou have a class at nine, but ten works.\nYou: …",
+    ["Yes, nine is perfect.", "Could we move it to ten?", "I don’t have the meeting link."], 1,
+    "Move it to ten indica que quieres cambiar la reunión a las diez.",
+    { prompt:"Di por escrito «No estoy disponible a las nueve. ¿Podemos moverla a las diez?»",
+      answers:["I’m not available at nine. Could we move it to ten?", "I’m not available at 9. Could we move it to 10?", "I’m not free at nine. Can we move it to ten?"],
+      checks:[["not available","not free","cannot make"],["at nine","at 9"],["move","reschedule"],["to ten","to 10"]],
+      tip:"Usa at para la hora original y to para la nueva hora con move." }),
+
+  unit("video-assets", "A2", "vocab", "Organiza recursos de un video",
+    "Entiende las instrucciones para entregar material audiovisual.",
+    "Raw footage", "Material de video sin editar", ["Miniatura del video", "Subtítulos del video"],
+    "Producer: Please upload the raw footage before editing.\nYou: …",
+    ["I’ll publish the final video right away.", "I’ll delete the source files.", "I’ll upload the original video clips."], 2,
+    "Raw footage se refiere a los clips originales antes de editarlos.",
+    { prompt:"Escribe «Subiré el material sin editar antes del mediodía».",
+      answers:["I’ll upload the raw footage before noon.", "I’ll upload the raw footage by noon."],
+      checks:[["i will upload"],["raw footage"],["noon","midday"]], tip:"Before noon marca una hora límite anterior a las doce." }),
+
+  unit("daily-update", "A2", "speaking", "Da una actualización diaria",
+    "Cuenta qué terminaste y qué vas a hacer después.",
+    "I’m working on", "Estoy trabajando en", ["Ya terminé", "Voy a cancelar"],
+    "Team lead: What are you working on today?\nYou completed the thumbnail and are editing the video now.\nYou: …",
+    ["I finished the thumbnail, and I’m editing the video.", "I need the client’s order number.", "I haven’t started either task."], 0,
+    "Usa pasado simple para la tarea terminada y presente continuo para la tarea en curso.",
+    { prompt:"Di «Terminé la miniatura. Ahora estoy editando el video».",
+      answers:["I finished the thumbnail. I’m editing the video now.", "I finished the thumbnail, and I’m editing the video now.", "I finished the thumbnail. Now I’m editing the video."],
+      checks:[["finished the thumbnail","completed the thumbnail"],["i am editing the video"],["now"]],
+      tip:"I finished describe una acción terminada. I’m editing describe una acción en curso." }),
+
+  unit("follow-up", "A2", "writing", "Haz seguimiento por correo",
+    "Pide una actualización con un tono amable.",
+    "Follow up", "Hacer seguimiento", ["Actualizar la contraseña", "Adjuntar un archivo"],
+    "You asked for a file on Monday and haven’t heard back.\nYour email: …",
+    ["Send the file immediately.", "I’m following up on the file I requested on Monday.", "I received the file yesterday."], 1,
+    "Following up on retoma una conversación previa. Requested sitúa la petición en el pasado.",
+    { prompt:"Escribe «Estoy haciendo seguimiento a mi mensaje anterior».",
+      answers:["I’m following up on my previous message.", "I’m following up on my earlier message.", "I’m following up on my last message."],
+      checks:[["i am following up on"],["previous message","earlier message","last message"]],
+      tip:"Para mencionar el asunto que retomas, usa follow up on + asunto." }),
+
+  unit("late-delivery", "B1", "dialog", "Atiende un reclamo por demora",
+    "Reconoce el problema y ofrece un siguiente paso sin prometer un resultado.",
+    "Look into", "Investigar o revisar un asunto", ["Ignorar el asunto", "Cerrar el caso"],
+    "Customer: I paid for express shipping, but my package is two days late.\nYou: …",
+    ["You’ll definitely get a refund today.", "That’s not our problem.", "I’m sorry for the delay. Let me look into what happened."], 2,
+    "Reconoce la demora y explica qué puedes hacer ahora. Let me look into… es útil antes de verificar.",
+    { prompt:"Escribe una respuesta que se disculpe por la demora y ofrezca revisar el pedido.",
+      answers:["I’m sorry for the delay. I’ll look into your order.", "I apologize for the delay. I’ll check your order."],
+      checks:[["sorry for the delay","apologize for the delay","apologise for the delay"],["look into","check","review"],["your order","the order"]],
+      tip:"Una fórmula útil es I’m sorry for + problema, seguida de I’ll + acción concreta." }),
+
+  unit("project-scope", "B1", "vocab", "Aclara el alcance del proyecto",
+    "Distingue entre una entrega incluida y una solicitud adicional.",
+    "Scope", "Alcance", ["Presupuesto", "Fecha de inicio"],
+    "Client: Can we add an online store to the landing page project?\nYou: …",
+    ["That’s outside the current scope, but I can prepare a separate estimate.", "We already built the whole store.", "Let’s delete the landing page."], 0,
+    "Outside the current scope indica que una tarea no está incluida en el acuerdo actual.",
+    { prompt:"Escribe «Eso está fuera del alcance actual, pero puedo preparar una cotización».",
+      answers:["That’s outside the current scope, but I can prepare an estimate.", "That’s outside the current scope, but I can prepare a quote."],
+      checks:[["outside the current scope","out of scope"],["can"],["estimate","quote"]],
+      tip:"Usa but para conectar el límite actual con una alternativa concreta." }),
+
+  unit("interview", "B1", "speaking", "Responde en una entrevista",
+    "Conecta tu experiencia docente con una habilidad de trabajo.",
+    "Walk someone through", "Guiar a alguien paso a paso", ["Delegar una tarea", "Aplazar una reunión"],
+    "Interviewer: How do you help beginners with technical problems?\nYou: …",
+    ["I usually ask them to skip the difficult parts.", "I break the problem down and walk them through each step.", "I don’t explain the process."], 1,
+    "Walk them through each step comunica que acompañas a la persona durante el proceso.",
+    { prompt:"Di que enseñas programación y que guías a los estudiantes paso a paso.",
+      answers:["I teach coding, and I walk students through each step.", "I teach programming and guide students step by step."],
+      checks:[["teach coding","teach programming"],["walk students through","guide students","walk my students through"],["each step","step by step"]],
+      tip:"Usa I teach… para describir tu experiencia y I walk students through… para explicar cómo trabajas." }),
+
+  unit("deadline-risk", "B1", "writing", "Comunica un riesgo de entrega",
+    "Explica un bloqueo y propón cuándo darás otra actualización.",
+    "Meet the deadline", "Cumplir el plazo", ["Extender el plazo", "Fijar el presupuesto"],
+    "You’re waiting for files needed for Friday’s delivery.\nYour team asks for an update.\nYou: …",
+    ["Everything is guaranteed to be ready.", "I won’t say anything until Friday.", "I’m waiting for the files, so Friday’s delivery may slip. I’ll update you tomorrow."], 2,
+    "May slip expresa un riesgo. I’ll update you tomorrow aclara cuándo darás más información.",
+    { prompt:"Escribe que todavía esperas los archivos y que darás una actualización mañana.",
+      answers:["I’m still waiting for the files. I’ll update you tomorrow.", "I’m still waiting for the files, and I’ll send you an update tomorrow."],
+      checks:[["still waiting","waiting for"],["files"],["update"],["tomorrow"]],
+      tip:"Usa still waiting para el bloqueo actual e I’ll para comprometerte con el siguiente paso." })
+];

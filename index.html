@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241535">
+<meta name="description" content="Sesiones breves de inglés para situaciones reales de trabajo.">
+<title>English Desk · Inglés para el trabajo</title>
+<link rel="stylesheet" href="styles.css">
+<script src="content.js" defer></script>
+<script src="course-data.js" defer></script>
+<script src="course.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#inicio"><span class="brand-mark" data-icon="logo"></span><span>English Desk<small>Inglés para el trabajo</small></span></a>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio" data-tab="inicio"><span data-icon="home"></span> Inicio</a>
+      <a href="#curso" data-tab="curso"><span data-icon="layers"></span> Curso de 16 meses</a>
+      <a href="#practicas" data-tab="practicas"><span data-icon="book"></span> Prácticas</a>
+      <a href="#repaso" data-tab="repaso"><span data-icon="repeat"></span> Repaso</a>
+      <a href="#guardados" data-tab="guardados"><span data-icon="bookmark"></span> Guardados</a>
+      <a href="#progreso" data-tab="progreso"><span data-icon="chart"></span> Mi progreso</a>
+      <a href="#contenido" data-tab="contenido"><span data-icon="layers"></span> Añadir prácticas</a>
+    </nav>
+    <div class="profile"><span class="avatar" id="profile-avatar" aria-hidden="true">E</span><div><strong id="profile-name">Mi perfil</strong><small id="profile-level">Nivel A1</small></div></div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar"><span id="breadcrumb">Panel de práctica</span><a class="level-pill" href="#progreso" id="active-level"></a></header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+<dialog id="lesson-dialog" aria-label="Actividad de inglés"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
