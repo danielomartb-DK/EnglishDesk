@@ -19,3 +19,29 @@ header{background:var(--ink)}.bar nav a{text-decoration-thickness:.08em}
 @media(prefers-reduced-motion:no-preference){.primary,.filters button{transition:background-color 140ms ease,box-shadow 110ms ease,transform 100ms ease}.primary:active,.filters button:active{transform:translateY(2px)}}
 @media(max-width:42rem){.hero{grid-template-columns:1fr}.path-card{display:none}.route-facts li{padding:.6rem}.route-facts span{font-size:.86rem}}
 @media(max-width:24rem){.route-facts{grid-template-columns:1fr;gap:.4rem}.route-facts li{padding:.55rem .65rem}.route-facts strong,.route-facts span{display:inline}.route-facts span::before{content:" · "}.next-practice .primary{white-space:normal;flex:0 1 auto}}
+
+/* Tarjetas de estudio: reglas compartidas por las 18 páginas de práctica. */
+.hero:not([aria-labelledby="route-heading"]){display:block;padding:clamp(1rem,4vw,2.15rem)}
+.hero:not([aria-labelledby="route-heading"]) h1{font-size:clamp(2.05rem,5.5vw,3.5rem);max-width:19ch}
+.hero:not([aria-labelledby="route-heading"]) p:last-child{margin-bottom:.15rem;max-width:60ch}
+main:has(#units),main:has(.step),main.practice{max-width:62rem}
+main :is(.activity,.unit,.step){border-color:var(--stroke);box-shadow:0 2px 0 #edd9df}
+main :is(.unit,.step,.activity) :is(.guide,.task,.progress-box,.sequence){border-color:#ae849b}
+main :is(.unit,.step,.activity) .guide{background:#faf0ed}
+main :is(.unit,.step,.activity) :is(fieldset label,.check,label.answer){background:#f8edf2;min-height:44px}
+main :is(.unit,.step,.activity) :is(fieldset input[type="radio"],input[type="checkbox"],progress),main progress{accent-color:#633653}
+main :is(.unit,.step,.activity) :is(.kicker,.practice-progress,.label){color:#633653}
+main :is(.unit,.step,.activity) :is(input[type="text"],textarea){border-color:#967388;min-height:44px;color:#40243d;background:#fffdf9}
+main :is(.unit,.step,.activity) button{background:#633653;color:#fff7ed;border:1px solid #633653;min-height:44px}
+main :is(.unit,.step,.activity) button:is(.alt,.token,[data-speed=".7"],[data-rate=".70"]){background:#f4e5ea;color:#40243d;border-color:#ae849b}
+main :is(.unit,.step,.activity) button:disabled{opacity:1;color:#60445b;background:#f0e6ec;border-color:#b798aa;cursor:not-allowed}
+main :is(.unit,.step,.activity) :is(a,button,input,textarea,summary):focus-visible{outline:3px solid #933f2b;outline-offset:3px}
+main :is(.unit,.step,.activity) .feedback:not(:empty){color:#40243d;background:#f9ebd8;padding:.55rem .8rem;border-radius:.45rem;border-left:3px solid #9c5334}
+main :is(.unit,.step,.activity) :is(fieldset label,.check):has(input:checked){box-shadow:inset 0 0 0 2px #754667}
+main :is(.unit,.step,.activity) button:not(:disabled):hover{background:#733f63;color:#fff7ed}
+main :is(.unit,.step,.activity) button:is(.alt,.token,[data-speed=".7"],[data-rate=".70"]):not(:disabled):hover{background:#eed9e4;color:#40243d}
+@media(prefers-reduced-motion:no-preference){
+ main :is(.unit,.step,.activity) button:not(:disabled){transition:background-color 130ms ease,transform 100ms ease}
+ main :is(.unit,.step,.activity) button:not(:disabled):active{transform:translateY(1px)}
+}
+@media(max-width:33rem){ main :is(.unit,.step,.activity) :is(.pair-group,.actions){gap:.35rem} main :is(.unit,.step,.activity) :is(.task,.guide){padding:.55rem} }
