@@ -1,0 +1,16 @@
+#practicas[hidden],#finder-nav[hidden],#finder-more[hidden]{display:none!important}
+.finder{margin:clamp(1.5rem,5vw,3rem) 0;padding:clamp(1rem,4vw,2rem);background:#fffaf1;border:1px solid #d7bcbe;border-radius:1.3rem;color:#40243d;scroll-margin-top:5rem}
+.finder h2{font-family:Georgia,serif;margin:.25rem 0}
+.finder-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,14rem) auto;gap:.75rem;align-items:end;margin:1rem 0}
+.finder-controls label{display:grid;gap:.35rem;font-weight:650;min-width:0}
+.finder input,.finder select,.finder button{min-height:44px;border:1px solid #977889;border-radius:.65rem;padding:.45rem .7rem;background:#fff;color:#40243d;font:inherit}
+.finder input,.finder select{width:100%;box-sizing:border-box;min-width:0}
+.finder button{cursor:pointer;font-weight:650}
+.finder button:hover,#finder-results a:hover{background:#f7e4d6}
+.finder a:focus-visible,.finder button:focus-visible,.finder input:focus-visible,.finder select:focus-visible{outline:3px solid #633653;outline-offset:3px}
+#finder-results{padding:0;margin:.5rem 0 1rem;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+#finder-results:empty{margin:0}
+#finder-results a{display:grid;gap:.2rem;min-height:44px;padding:.6rem .8rem;border:1px solid #d7bcbe;border-radius:.75rem;background:#fff;color:#40243d;text-decoration:none;overflow-wrap:anywhere}
+#finder-results strong{text-decoration:underline;text-underline-offset:.18em}
+#finder-results span{font-size:.83rem;color:#634455}
+@media(max-width:630px){.finder-controls,#finder-results{grid-template-columns:1fr}.finder-controls button{justify-self:start}}
